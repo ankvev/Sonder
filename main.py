@@ -1,19 +1,20 @@
 import pygame
+from func_bank import *
 
-# Initialize Pygame
 pygame.init()
 
-# Set up a simple window
-screen = pygame.display.set_mode((400, 300))
-pygame.display.set_caption("Pygame Test")
+screen = pygame.display.set_mode((1400, 800))
+pygame.display.set_caption("Sonder")
+my_font = pygame.font.SysFont('Arial', 32)
 
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-    
-    screen.fill((0, 0, 0)) # Fill screen with black
-    pygame.display.flip()
+clock = pygame.time.Clock()
+start_time = pygame.time.get_ticks()
 
-pygame.quit()
+start(screen, start_time, my_font, clock)
+
+state = "menu"
+while state != "quit":
+    if state == "menu":
+        state = main_menu(screen, my_font, clock)
+    elif state == "game":
+        state = game(screen, my_font, clock)
