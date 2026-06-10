@@ -30,7 +30,7 @@ def start(screen, start_time, my_font, clock):
         if fade and alpha > 0:
             alpha = max(0, alpha - 2)
 
-        y = 300
+        y = 250
         x = 380
         i = 0
         for title in titles:
@@ -107,51 +107,64 @@ def main_menu(screen, my_font, clock):
         return "menu"
 
 
-def game(screen, my_font, clock):
-    btn_menu = Button(20, 20, 180, 45, "Main Menu", my_font)
-    rooms = ["Bathroom", "Bedroom", "Living Room", "Kitchen"]
+def game(screen, my_font, clock, rooms):
     current_room = "Bedroom" # PLACEHOLDER UPDATE TO CALL ROOM FROM SAVE FILE DONT FORGET THIS DUMBASS 
     i = rooms.index(current_room)
 
-    left_btn  = Button(50,  350, 60, 100, "◀", my_font)
-    right_btn = Button(1290, 350, 60, 100, "▶", my_font)
+    btn_menu = Button(20, 20, 180, 45, "Main Menu", my_font)
+    current_room = "Bedroom" # PLACEHOLDER UPDATE TO CALL ROOM FROM SAVE FILE DONT FORGET THIS DUMBASS
+    i = rooms.index(current_room)
+
+    SCREEN_W, SCREEN_H = screen.get_size()
+    EDGE_ZONE = 100  # px wide clickable strip on each side
 
     while True:
         mouse_pos = pygame.mouse.get_pos()
         btn_menu.update(mouse_pos)
-        left_btn.update(mouse_pos)
-        right_btn.update(mouse_pos)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return "quit"
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    return "menu"
+                if event.key == pygame.K_LEFT and i > 0:
+                    i -= 1
+                if event.key == pygame.K_RIGHT and i < len(rooms) - 1:
+                    i += 1
+
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                x, y = event.pos
+                if mouse_pos[1] < SCREEN_H:  # anywhere on screen vertically
+                    if x < EDGE_ZONE and i > 0:
+                        i -= 1
+                    elif x > SCREEN_W - EDGE_ZONE and i < len(rooms) - 1:
+                        i += 1
+
             if btn_menu.is_clicked(event):
                 return "menu"
-            if left_btn.is_clicked(event) and i > 0:
-                i -= 1
-            if right_btn.is_clicked(event) and i < len(rooms) - 1:
-                i += 1
 
         current_room = rooms[i]
         
         # Game Logic
 
-        if current_room == rooms[0]:
-            screen.fill((20, 20, 40))
-            print(1)
+        if current_room == rooms[0][1]:
+            screen.blit(rooms[0][1], (0, 0)) 
             pass
-        elif current_room == rooms[1]:
-            screen.fill((255, 0, 0))
-            print(2)
+        elif current_room == rooms[1][1]:
+            screen.blit(rooms[1][1], (0, 0)) 
             pass
-        elif current_room == rooms[2]:
-            screen.fill((0, 255, 0))
-            print(3)
+        elif current_room == rooms[2][1]:
+            screen.blit(rooms[2][1], (0, 0)) 
             pass
-        elif current_room == rooms[3]:
-            screen.fill((0, 0, 255))
-            print(4)
+        elif current_room == rooms[3][1]:
+            screen.blit(rooms[3][1], (0, 0)) 
+            pass
+        elif current_room == rooms[4]:
+            screen.blit(rooms[4][1], (0, 0)) 
+            # PLACE CHARACTERS OR OBJECTS BELLOW HERE
             pass
 
 

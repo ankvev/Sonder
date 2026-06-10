@@ -3,7 +3,7 @@ from func_bank import *
 
 pygame.init()
 
-screen = pygame.display.set_mode((1400, 800))
+screen = pygame.display.set_mode((1400, 700))
 pygame.display.set_caption("Sonder")
 my_font = pygame.font.SysFont('Arial', 32)
 
