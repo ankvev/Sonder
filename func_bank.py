@@ -170,8 +170,6 @@ def game(screen, my_font, clock, rooms):
 
         
         btn_menu.draw(screen)
-        left_btn.draw(screen)
-        right_btn.draw(screen)
-
+        
         pygame.display.flip()
         clock.tick(60)

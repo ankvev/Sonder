@@ -10,6 +10,14 @@ my_font = pygame.font.SysFont('Arial', 32)
 clock = pygame.time.Clock()
 start_time = pygame.time.get_ticks()
 
+rooms = {
+    "Bathroom": pygame.image.load("Assests/Bathroom.png").convert(),
+    "Bedroom": pygame.image.load("Assests/Bedroom.png").convert(),
+    "Living Room": pygame.image.load("Assests/Living Room.png").convert(),
+    "Kitchen": pygame.image.load("Assests/Kitchen.png").convert(),
+    "Basement": pygame.image.load("Assests/Basement.png").convert()
+} 
+
 start(screen, start_time, my_font, clock)
 
 state = "menu"
@@ -17,4 +25,4 @@ while state != "quit":
     if state == "menu":
         state = main_menu(screen, my_font, clock)
     elif state == "game":
-        state = game(screen, my_font, clock)
+        state = game(screen, my_font, clock, rooms)
