@@ -14,15 +14,17 @@ rooms = {
     "Bathroom": pygame.image.load("Assests/Bathroom.png").convert(),
     "Bedroom": pygame.image.load("Assests/Bedroom.png").convert(),
     "Living Room": pygame.image.load("Assests/Living Room.png").convert(),
-    "Kitchen": pygame.image.load("Assests/Kitchen.png").convert(),
+    "Kitchen": pygame.image.load("Assests/KitchenUnfinished.png").convert(),
     "Basement": pygame.image.load("Assests/Basement.png").convert()
 } 
+
+family, items = create_objects()
 
 start(screen, start_time, my_font, clock)
 
 state = "menu"
 while state != "quit":
     if state == "menu":
-        state = main_menu(screen, my_font, clock)
+        state, current_room = main_menu(screen, my_font, clock, family, items)
     elif state == "game":
-        state = game(screen, my_font, clock, rooms)
+        state = game(screen, my_font, clock, rooms, current_room)

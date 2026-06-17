@@ -1,0 +1,51 @@
+{
+    "slot 1": {
+        "player": {
+            "ending_prog": { 
+                "good": 0,
+                "neutral": 0,
+                "bad": 0
+            },
+            "current_room": "Bedroom"
+        },
+        "family": {
+            "Sister": {
+                "dia_index": 0,
+                "relationship": 0
+            },
+            "Father": {
+                "dia_index": 0,
+                "relationship": 0
+            },
+            "Mother": {
+                "dia_index": 0,
+                "relationship": 0
+            },
+            "Brother": {
+                "dia_index": 0,
+                "relationship": 0
+            }
+        },
+        "interactables": {
+            "bear": {
+                "picked_up": false,
+                "given": false
+            },
+            "beer": {
+                "picked_up": false,
+                "given": false
+            },
+            "flowers": {
+                "picked_up": false,
+                "given": false
+            },
+            "drumsticks": {
+                "picked_up": false,
+                "given": false
+            }
+        }
+    },
+    
+    "slot 2": null,
+    "slot 3": null
+}
