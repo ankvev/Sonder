@@ -131,14 +131,15 @@ def load_game(family, items, slot):
     path = "save.json"
     if not os.path.exists(path):
         print("No save file found")
-        return None, None
+        #create save file
+        return "Bedroom", {"good": 0, "neutral": 0, "bad": 0}
 
     with open(path) as f:
         all_saves = json.load(f)
 
     if f"slot {slot}" not in all_saves:
         print(f"Slot {slot} is empty")
-        return None, None
+        return "Bedroom", {"good": 0, "neutral": 0, "bad": 0}
     
     data = all_saves[f"slot {slot}"]
 
@@ -147,7 +148,6 @@ def load_game(family, items, slot):
     for name, obj in items.items():
         obj.from_dict(data["interactables"][name])
 
-    # return these so main.py can update its variables
     return data["player"]["current_room"], data["player"]["ending_prog"]
 
 def create_objects():
@@ -190,16 +190,33 @@ def main_menu(screen, my_font, clock, family, items):
     btn_slot1 = Button(575, 310, 250, 55, "Slot 1", my_font)
     btn_slot2 = Button(575, 385, 250, 55, "Slot 2", my_font)
     btn_slot3 = Button(575, 460, 250, 55, "Slot 3", my_font)
-    btn_del = Button(575, 535, 250, 55, "Delete", my_font)
-    btn_quit  = Button(575, 610, 250, 55, "Quit",   my_font)
+    btn_clear   = Button(575, 535, 250, 55, "Clear",   my_font)
+    btn_confirm = Button(500, 535, 160, 55, "Confirm", my_font)
+    btn_cancel  = Button(680, 535, 160, 55, "Cancel",  my_font)
+    btn_quit    = Button(575, 610, 250, 55, "Quit",    my_font)
+
+    btn_check1 = Button(510, 310, 55, 55, "", my_font)
+    btn_check2 = Button(510, 385, 55, 55, "", my_font)
+    btn_check3 = Button(510, 460, 55, 55, "", my_font)
+
+    buttons      = [btn_slot1, btn_slot2, btn_slot3]
+    check_buttons = [btn_check1, btn_check2, btn_check3]
+    selected     = [False, False, False]
+
+    clearing = False
 
     while True:
         mouse_pos = pygame.mouse.get_pos()
-        btn_slot1.update(mouse_pos)
-        btn_slot2.update(mouse_pos)
-        btn_slot3.update(mouse_pos)
-        btn_del.update(mouse_pos)
+        for btn in buttons:
+            btn.update(mouse_pos)
+        for btn in check_buttons:
+            btn.update(mouse_pos)
         btn_quit.update(mouse_pos)
+        if clearing:
+            btn_confirm.update(mouse_pos)
+            btn_cancel.update(mouse_pos)
+        else:
+            btn_clear.update(mouse_pos)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -208,23 +225,41 @@ def main_menu(screen, my_font, clock, family, items):
             if btn_quit.is_clicked(event):
                 pygame.quit()
                 return None, None
-            for i in range(3):
-                if buttons[i].is_clicked(event):
-                    slot_data = get_slot_info(i + 1)
-                    if slot_data:
-                        current_room = slot_data["player"]["current_room"]
-                        load_game(family, items, i + 1)
-                    else:
-                        current_room = "Bedroom"
-                        family, items = create_objects()
-                    return "game", current_room
-            
+
+            if not clearing:
+                for i in range(3):
+                    if buttons[i].is_clicked(event):
+                        slot_data = get_slot_info(i + 1)
+                        if slot_data:
+                            load_game(family, items, i + 1)
+                        else:
+                            family, items = create_objects()
+                        return "game", i+1
+
+                if btn_clear.is_clicked(event):
+                    clearing = True
+                    selected = [False, False, False]
+
+            else:
+                for i in range(3):
+                    if check_buttons[i].is_clicked(event):
+                        selected[i] = not selected[i]
+
+                if btn_confirm.is_clicked(event):
+                    for i in range(3):
+                        if selected[i]:
+                            delete_save(i + 1)
+                    clearing = False
+                    selected = [False, False, False]
+
+                if btn_cancel.is_clicked(event):
+                    clearing = False
+                    selected = [False, False, False]
+
         screen.fill((0, 0, 0))
         screen.blit(title, title_rect)
 
-        # show slot status next to each button
         slots = [get_slot_info(1), get_slot_info(2), get_slot_info(3)]
-        buttons = [btn_slot1, btn_slot2, btn_slot3]
 
         for i in range(3):
             label = f"Room: {slots[i]['player']['current_room']}" if slots[i] else "Empty"
@@ -232,12 +267,26 @@ def main_menu(screen, my_font, clock, family, items):
             buttons[i].draw(screen)
             screen.blit(status, (buttons[i].rect.right + 10, buttons[i].rect.centery - 10))
 
-        btn_del.draw(screen)
+            if clearing:
+                check_buttons[i].draw(screen)
+                center = (check_buttons[i].rect.centerx, check_buttons[i].rect.centery)
+                if selected[i]:
+                    pygame.draw.circle(screen, (255, 255, 255), center, 15)
+                else:
+                    pygame.draw.circle(screen, (80, 80, 80), center, 15)
+                    pygame.draw.circle(screen, (180, 180, 180), center, 15, 2)
+
+        if clearing:
+            btn_confirm.draw(screen)
+            btn_cancel.draw(screen)
+        else:
+            btn_clear.draw(screen)
+
         btn_quit.draw(screen)
         pygame.display.flip()
         clock.tick(60)
 
-def game(screen, my_font, clock, rooms, current_room):
+def game(screen, my_font, clock, rooms, current_room, family, items, ending_prog, slot):
     btn_menu = Button(20, 20, 180, 45, "Main Menu", my_font)
     
     room_order = ["Bathroom", "Bedroom", "Living Room", "Kitchen", "Basement"]
@@ -272,11 +321,11 @@ def game(screen, my_font, clock, rooms, current_room):
                         i += 1
 
             if btn_menu.is_clicked(event):
+                save_game(family, items, current_room, ending_prog, slot)
                 return "menu"
 
         current_room = room_order[i]
 
-        # draw current room
         screen.fill((0, 0, 0))
         screen.blit(rooms[current_room], (0, 0))
 
