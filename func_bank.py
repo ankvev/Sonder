@@ -1,6 +1,7 @@
 import pygame
 import json
 import os
+import sys
 
 class Family:
     def __init__(self, name):
@@ -55,16 +56,16 @@ class Button:
                 event.button == 1 and
                 self.rect.collidepoint(event.pos))
 
-def quit(event):
-    if event.type == pygame.QUIT:
+def quit():
         pygame.quit()
+        sys.exit()
 
 def start(screen, start_time, my_font, clock):
 
     alpha = 255
     fade = False
     titles = [
-    my_font.render("Sonder | the feeling one has on realizing that", True, (255,255,255)),
+    my_font.render("Sonder | the feeling one has on realising that", True, (255,255,255)),
     my_font.render(" that every other individual one sees", True, (255,255,255)),
     my_font.render(" has a life as full and real as one’s own,", True, (255,255,255)),
     my_font.render(" in which they are the central character", True, (255,255,255)),
@@ -75,7 +76,8 @@ def start(screen, start_time, my_font, clock):
     while startup:
 
         for event in pygame.event.get():
-            quit(event)
+            if event.type == pygame.QUIT:
+                quit()
 
         screen.fill((0,0,0))
 
@@ -131,17 +133,16 @@ def load_game(family, items, slot):
     path = "save.json"
     if not os.path.exists(path):
         print("No save file found")
-        #create save file
         return "Bedroom", {"good": 0, "neutral": 0, "bad": 0}
 
     with open(path) as f:
         all_saves = json.load(f)
 
-    if f"slot {slot}" not in all_saves:
-        print(f"Slot {slot} is empty")
+    data = all_saves.get(f"slot {slot}")
+
+    if not data:
+        print(f"Slot {slot} is empty, starting fresh")
         return "Bedroom", {"good": 0, "neutral": 0, "bad": 0}
-    
-    data = all_saves[f"slot {slot}"]
 
     for name, obj in family.items():
         obj.from_dict(data["family"][name])
@@ -191,8 +192,8 @@ def main_menu(screen, my_font, clock, family, items):
     btn_slot2 = Button(575, 385, 250, 55, "Slot 2", my_font)
     btn_slot3 = Button(575, 460, 250, 55, "Slot 3", my_font)
     btn_clear   = Button(575, 535, 250, 55, "Clear",   my_font)
-    btn_confirm = Button(500, 535, 160, 55, "Confirm", my_font)
-    btn_cancel  = Button(680, 535, 160, 55, "Cancel",  my_font)
+    btn_confirm = Button(530, 535, 160, 55, "Confirm", my_font)
+    btn_cancel  = Button(700, 535, 160, 55, "Cancel",  my_font)
     btn_quit    = Button(575, 610, 250, 55, "Quit",    my_font)
 
     btn_check1 = Button(510, 310, 55, 55, "", my_font)
@@ -220,10 +221,10 @@ def main_menu(screen, my_font, clock, family, items):
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
+                quit()
                 return None, None
             if btn_quit.is_clicked(event):
-                pygame.quit()
+                quit()
                 return None, None
 
             if not clearing:
@@ -301,6 +302,7 @@ def game(screen, my_font, clock, rooms, current_room, family, items, ending_prog
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
+                save_game(family, items, current_room, ending_prog, slot)
                 pygame.quit()
                 return "quit"
 

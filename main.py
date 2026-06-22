@@ -1,4 +1,5 @@
 import pygame
+import sys
 from func_bank import *
 
 pygame.init()
@@ -25,6 +26,9 @@ start(screen, start_time, my_font, clock)
 state = "menu"
 while state != "quit":
     if state == "menu":
-        state, current_room = main_menu(screen, my_font, clock, family, items)
+        state, slot = main_menu(screen, my_font, clock, family, items)
     elif state == "game":
-        state = game(screen, my_font, clock, rooms, current_room)
+        current_room, ending_prog = load_game(family, items, slot)
+        state = game(screen, my_font, clock, rooms, current_room, family, items, ending_prog, slot)
+
+sys.exit()
