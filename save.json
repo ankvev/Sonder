@@ -10,41 +10,86 @@
         },
         "family": {
             "Sister": {
-                "dia_index": 0,
-                "relationship": 0
+                "dia_index": 3,
+                "relationship": 3
             },
             "Father": {
-                "dia_index": 0,
-                "relationship": 0
+                "dia_index": 1,
+                "relationship": 1
             },
             "Mother": {
-                "dia_index": 0,
-                "relationship": 0
+                "dia_index": 2,
+                "relationship": 2
             },
             "Brother": {
-                "dia_index": 0,
-                "relationship": 0
+                "dia_index": 3,
+                "relationship": 7
             }
         },
         "interactables": {
             "bear": {
-                "picked_up": false,
-                "given": false
+                "picked_up": true,
+                "given": true
             },
             "beer": {
-                "picked_up": false,
-                "given": false
+                "picked_up": true,
+                "given": true
             },
             "flowers": {
-                "picked_up": false,
-                "given": false
+                "picked_up": true,
+                "given": true
             },
             "drumsticks": {
-                "picked_up": false,
-                "given": false
+                "picked_up": true,
+                "given": true
             }
         }
     },
-    "slot 2": null,
+    "slot 2": {
+        "player": {
+            "ending_prog": {
+                "good": 0,
+                "neutral": 0,
+                "bad": 0
+            },
+            "current_room": "Basement"
+        },
+        "family": {
+            "Sister": {
+                "dia_index": 3,
+                "relationship": 3
+            },
+            "Father": {
+                "dia_index": 3,
+                "relationship": -10
+            },
+            "Mother": {
+                "dia_index": 3,
+                "relationship": 2
+            },
+            "Brother": {
+                "dia_index": 3,
+                "relationship": 10
+            }
+        },
+        "interactables": {
+            "bear": {
+                "picked_up": true,
+                "given": true
+            },
+            "beer": {
+                "picked_up": true,
+                "given": true
+            },
+            "flowers": {
+                "picked_up": true,
+                "given": true
+            },
+            "drumsticks": {
+                "picked_up": true,
+                "given": true
+            }
+        }
+    },
     "slot 3": null
 }
