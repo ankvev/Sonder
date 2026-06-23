@@ -19,6 +19,59 @@ class Family:
         self.dia_index = data["dia_index"]
         self.relationship = data["relationship"]
 
+    def adjust_relationship(self, amount):
+        self.relationship += amount
+
+    def dialogue(self, items, action, choice=None):      
+        # ===================== SISTER =====================
+        if self.name == "Sister":
+            if action == "talk":
+                return "*she is inconsolable*"
+            # Add more Sister interactions later  
+        # ===================== BROTHER =====================
+        elif self.name == "Brother":
+            
+            if action == "give_item" and choice == "drumsticks":
+                if not items["drumsticks"].given:
+                    items["drumsticks"].given = True
+                    self.adjust_relationship(2)
+                    return "Hey thanks I've been looking for these"
+                else:
+                    return "I already have those..."
+            
+            elif action == "ask_concert":
+                if choice == "mcr":
+                    self.adjust_relationship(1)
+                    return "Obviously they're my favourite band"
+                elif choice == "taylor":
+                    self.adjust_relationship(-1)
+                    return "Are you serious...?"
+            
+            elif action == "click_drumkit":
+                if self.relationship >= 3:
+                    return "You should try it sometime"
+                else:
+                    return "Don't touch that"
+            
+            # Default responses based on relationship
+            if self.relationship < 0:
+                return "*he ignores you*"
+            else:
+                return "*he barely looks up from his phone*"
+        # ===================== MOTHER =====================
+        elif self.name == "Mother":
+            if action == "talk":
+                return "*she laughs and inhales deeply from her cigarette*"
+            # Add more Mother interactions later
+        # ===================== FATHER =====================
+        elif self.name == "Father":
+            if action == "talk":
+                return "*he throws the bottle at you, it shatters on the wall next to your head*"
+            # Add more Father interactions later
+
+        # Fallback
+        return "..."
+        
 class Interactable:
     def __init__(self, name):
         self.name = name
@@ -36,20 +89,32 @@ class Interactable:
         self.given = data["given"]
 
 class Button:
-    def __init__(self, x, y, width, height, text, font):
-        self.rect = pygame.Rect(x, y, width, height)
-        self.text = font.render(text, True, (255, 255, 255))
-        self.text_rect = self.text.get_rect(center=self.rect.center)
+    def __init__(self, x, y, file_path, alpha=255, scale=1.0, hover_alpha=150):
+        # Load and scale the image
+        img = pygame.image.load(file_path).convert_alpha()
+        
+        if scale != 1.0:
+            new_width = int(img.get_width() * scale)
+            new_height = int(img.get_height() * scale)
+            img = pygame.transform.scale(img, (new_width, new_height))
+        
+        self.original_image = img
+        self.rect = self.original_image.get_rect(topleft=(x, y))
+        
+        self.alpha = alpha
+        self.hover_alpha = hover_alpha
         self.hovered = False
-
-    def draw(self, screen):
-        color = (80, 80, 80) if self.hovered else (40, 40, 40)
-        pygame.draw.rect(screen, color, self.rect, border_radius=8)
-        pygame.draw.rect(screen, (180, 180, 180), self.rect, width=1, border_radius=8)
-        screen.blit(self.text, self.text_rect)
 
     def update(self, mouse_pos):
         self.hovered = self.rect.collidepoint(mouse_pos)
+
+    def draw(self, screen):
+        img = self.original_image.copy()
+        
+        current_alpha = self.hover_alpha if self.hovered else self.alpha
+        img.set_alpha(current_alpha)
+        
+        screen.blit(img, self.rect)
 
     def is_clicked(self, event):
         return (event.type == pygame.MOUSEBUTTONDOWN and
